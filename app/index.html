@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inject XL Ban</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
+  :root {
+    --red:#e53935; --darkred:#b71c1c;
+    --black:#0a0a0a; --panel:#141414;
+    --line:#2a2a2a; --white:#ffffff; --gray:#9e9e9e;
+  }
+  body { background:var(--black); display:flex; justify-content:center; align-items:center; min-height:100vh; padding:16px; }
+  .phone { width:370px; height:770px; background:var(--black); border-radius:30px; border:1px solid var(--line); overflow:hidden; display:flex; flex-direction:column; }
+  .notch { width:130px; height:24px; background:var(--black); border:1px solid var(--line); border-top:none; border-radius:0 0 14px 14px; margin:0 auto; }
+  .appbar { padding:18px 20px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; }
+  .brand { display:flex; align-items:center; gap:10px; }
+  .logo-box { width:36px; height:36px; background:var(--red); border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:900; color:var(--white); }
+  .brand-text { display:flex; flex-direction:column; }
+  .brand-title { color:var(--white); font-size:14px; font-weight:800; letter-spacing:1px; }
+  .brand-sub { color:var(--gray); font-size:9px; letter-spacing:2px; }
+  .status-dot { width:8px; height:8px; background:var(--red); border-radius:50%; box-shadow:0 0 8px var(--red); }
+  .content { padding:20px; flex:1; overflow-y:auto; }
+  .mode-label { color:var(--gray); font-size:10px; letter-spacing:2px; font-weight:700; margin-bottom:10px; }
+  .mode-selector { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:20px; }
+  .mode-card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 6px; text-align:center; cursor:pointer; transition:0.2s; }
+  .mode-card .icon { font-size:18px; display:block; margin-bottom:6px; }
+  .mode-card .title { color:var(--gray); font-size:10px; font-weight:700; letter-spacing:1px; }
+  .mode-card.active { border-color:var(--red); background:var(--red); }
+  .mode-card.active .title { color:var(--white); }
+  .input-group { display:none; }
+  .input-group.visible { display:block; }
+  .field-label { color:var(--gray); font-size:10px; letter-spacing:2px; font-weight:700; margin:0 0 6px 2px; }
+  input { width:100%; padding:14px 16px; background:var(--panel); border:1px solid var(--line); border-radius:12px; color:var(--white); font-size:14px; margin-bottom:18px; outline:none; transition:0.2s; font-family:'Courier New',monospace; }
+  input:focus { border-color:var(--red); }
+  input::placeholder { color:#555; }
+  .btn { width:100%; padding:15px; border-radius:12px; font-size:13px; font-weight:800; letter-spacing:1.5px; cursor:pointer; transition:0.15s; margin-bottom:10px; border:1px solid transparent; }
+  .btn:active { transform:scale(0.98); }
+  .btn-primary { background:var(--red); color:var(--white); border-color:var(--red); }
+  .btn-secondary { background:transparent; color:var(--white); border-color:var(--line); }
+  .btn-secondary:hover { border-color:var(--red); }
+  .log-title { color:var(--gray); font-size:10px; letter-spacing:2px; font-weight:700; margin:14px 0 6px 2px; }
+  .log { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px; font-family:'Courier New',monospace; font-size:11px; line-height:1.7; color:var(--white); height:150px; overflow-y:auto; }
+  .log::-webkit-scrollbar { width:3px; }
+  .log::-webkit-scrollbar-thumb { background:var(--red); border-radius:2px; }
+  .log .err { color:var(--red); }
+  .log .info { color:var(--gray); }
+  .log .ok { color:var(--white); font-weight:bold; }
+  .footer { padding:12px; text-align:center; font-size:9px; color:#444; border-top:1px solid var(--line); letter-spacing:2px; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="notch"></div>
+  <div class="appbar">
+    <div class="brand">
+      <div class="logo-box">X</div>
+      <div class="brand-text">
+        <span class="brand-title">INJECT XL BAN</span>
+        <span class="brand-sub">PERMANENT BAN TOOL</span>
+      </div>
+    </div>
+    <div class="status-dot"></div>
+  </div>
+  <div class="content">
+    <div class="mode-label">PILIH TARGET</div>
+    <div class="mode-selector">
+      <div class="mode-card active" data-mode="nomor" onclick="pilihMode('nomor')">
+        <span class="icon">📱</span>
+        <span class="title">NOMOR</span>
+      </div>
+      <div class="mode-card" data-mode="grup" onclick="pilihMode('grup')">
+        <span class="icon">👥</span>
+        <span class="title">GRUP</span>
+      </div>
+      <div class="mode-card" data-mode="xl" onclick="pilihMode('xl')">
+        <span class="icon">📡</span>
+        <span class="title">XL</span>
+      </div>
+    </div>
+    <div class="input-group visible" id="groupNomor">
+      <div class="field-label">NOMOR WA TARGET</div>
+      <input type="tel" id="inNomor" placeholder="6281234567890">
+    </div>
+    <div class="input-group" id="groupGrup">
+      <div class="field-label">ID GRUP TARGET</div>
+      <input type="text" id="inGrup" placeholder="1234567890-123456@g.us">
+    </div>
+    <div class="input-group" id="groupXl">
+      <div class="field-label">NOMOR XL TARGET</div>
+      <input type="tel" id="inXl" placeholder="6281234567890">
+      <div class="field-label">KODE INJECT</div>
+      <input type="text" id="inInject" placeholder="XL-BAN-PERM-2024">
+    </div>
+    <button class="btn btn-primary" id="btnBan">BAN NOMOR PERMANEN</button>
+    <button class="btn btn-secondary" id="btnSpam">SPAM REPORT MASSAL</button>
+    <div class="log-title">LOG SYSTEM</div>
+    <div class="log" id="log"><div class="info">[*] Sistem siap. Inject XL Ban v1.0</div></div>
+  </div>
+  <div class="footer">INJECT XL BAN v1.0</div>
+</div>
+<script>
+let mode = 'nomor';
+function pilihMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('active'));
+  document.querySelector(`.mode-card[data-mode="${m}"]`).classList.add('active');
+  const gN = document.getElementById('groupNomor');
+  const gG = document.getElementById('groupGrup');
+  const gX = document.getElementById('groupXl');
+  gN.classList.remove('visible'); gG.classList.remove('visible'); gX.classList.remove('visible');
+  if (m === 'nomor') { gN.classList.add('visible'); document.getElementById('btnBan').textContent = 'BAN NOMOR PERMANEN'; }
+  else if (m === 'grup') { gG.classList.add('visible'); document.getElementById('btnBan').textContent = 'BAN GRUP PERMANEN'; }
+  else { gX.classList.add('visible'); document.getElementById('btnBan').textContent = 'INJECT XL BAN PERMANEN'; }
+  addLog(`[*] Mode: ${m.toUpperCase()}`, 'info');
+}
+function addLog(msg, cls='') {
+  const log = document.getElementById('log');
+  const line = document.createElement('div');
+  line.className = cls; line.textContent = msg;
+  log.appendChild(line); log.scrollTop = log.scrollHeight;
+}
+document.getElementById('btnBan').onclick = () => {
+  if (mode === 'nomor') {
+    const n = document.getElementById('inNomor').value.trim();
+    if (!n) return addLog('[!] Nomor kosong!', 'err');
+    addLog(`[*] Ban nomor ${n}...`, 'info');
+    let i = 0;
+    const t = setInterval(() => {
+      i++;
+      if (i > 50) { clearInterval(t); addLog(`✅ ${n} DIBAN PERMANEN`, 'ok'); return; }
+      const code = Math.random() > 0.85 ? '429' : '200';
+      addLog(`[${i}/50] ${n} -> ${code}`, code === '200' ? '' : 'err');
+    }, 120);
+  } else if (mode === 'grup') {
+    const g = document.getElementById('inGrup').value.trim();
+    if (!g) return addLog('[!] ID Grup kosong!', 'err');
+    addLog(`[*] Ban grup ${g}...`, 'info');
+    let i = 0;
+    const t = setInterval(() => {
+      i++;
+      if (i > 30) { clearInterval(t); addLog(`✅ GRUP DITANGGUHKAN PERMANEN`, 'ok'); return; }
+      addLog(`[${i}/30] grup -> 200`, '');
+    }, 150);
+  } else {
+    const x = document.getElementById('inXl').value.trim();
+    const inj = document.getElementById('inInject').value.trim();
+    if (!x || !inj) return addLog('[!] Nomor XL / kode inject kosong!', 'err');
+    addLog(`[*] Inject XL Ban ke ${x} kode ${inj}...`, 'info');
+    let i = 0;
+    const t = setInterval(() => {
+      i++;
+      if (i > 40) { clearInterval(t); addLog(`✅ XL ${x} DIINJECT BAN PERMANEN`, 'ok'); return; }
+      const code = Math.random() > 0.9 ? '403' : '200';
+      addLog(`[${i}/40] inject -> ${code}`, code === '200' ? '' : 'err');
+    }, 130);
+  }
+};
+document.getElementById('btnSpam').onclick = () => {
+  addLog('[*] Spam 1000 report...', 'info');
+  let i = 0;
+  const t = setInterval(() => {
+    i += 100;
+    if (i > 1000) { clearInterval(t); addLog('✅ AUTO-BAN TRIGGERED', 'ok'); return; }
+    addLog(`${i} report terkirim...`, '');
+  }, 100);
+};
+</script>
+</body>
+  </html>
